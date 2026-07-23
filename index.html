@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>스타벅스 공사 일정 관리</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <section id="login-page" class="login-page">
+      <div class="login-panel">
+        <p class="eyebrow">Construction Schedule</p>
+        <h1>스타벅스 공사 일정 관리</h1>
+        <p>공사팀별 계정으로 로그인해 담당 지역 일정을 관리합니다.</p>
+
+        <form id="login-form" class="login-form">
+          <label>
+            아이디
+            <input id="login-id" required autocomplete="username" placeholder="예: head" />
+          </label>
+          <label>
+            비밀번호
+            <input id="login-password" required type="password" autocomplete="current-password" placeholder="예: 1234" />
+          </label>
+          <button class="primary-button" type="submit">로그인</button>
+          <p id="login-error" class="error-message" aria-live="polite"></p>
+        </form>
+
+        <div class="account-list">
+          <strong>테스트 계정</strong>
+          <ul id="account-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <div id="app-shell" class="app-shell hidden">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Construction Schedule</p>
+          <h1>스타벅스 공사 일정 관리</h1>
+          <p id="user-label" class="user-label"></p>
+        </div>
+        <div class="header-actions">
+          <nav class="tabs" aria-label="페이지 전환">
+            <button class="tab active" data-page="todo-page" type="button">오늘/이번주</button>
+            <button class="tab" data-page="calendar-page" type="button">달력 보기</button>
+            <button class="tab" data-page="form-page" type="button">데이터 입력</button>
+          </nav>
+          <button id="logout-button" class="header-button" type="button">로그아웃</button>
+        </div>
+      </header>
+
+      <main>
+        <section id="calendar-page" class="page" aria-labelledby="calendar-title">
+          <div class="section-head calendar-tools">
+            <div>
+              <h2 id="calendar-title">월간 달력</h2>
+              <p>로그인한 공사팀 권한에 맞는 일정만 표시됩니다.</p>
+            </div>
+            <div class="month-controls">
+              <button id="prev-month" class="icon-button" type="button" aria-label="이전 달">‹</button>
+              <strong id="month-label"></strong>
+              <button id="next-month" class="icon-button" type="button" aria-label="다음 달">›</button>
+            </div>
+          </div>
+
+          <div class="legend" aria-label="일정 구분">
+            <span><i class="dot survey"></i>현장실측</span>
+            <span><i class="dot briefing"></i>현장설명회</span>
+            <span><i class="dot meeting"></i>착공미팅</span>
+            <span><i class="dot local"></i>로컬공사</span>
+          </div>
+
+          <div class="calendar">
+            <div class="weekday">일</div>
+            <div class="weekday">월</div>
+            <div class="weekday">화</div>
+            <div class="weekday">수</div>
+            <div class="weekday">목</div>
+            <div class="weekday">금</div>
+            <div class="weekday">토</div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+          </div>
+        </section>
+
+        <section id="todo-page" class="page active" aria-labelledby="todo-title">
+          <div class="section-head">
+            <div>
+              <h2 id="todo-title">오늘/이번주 할일</h2>
+              <p>오늘 할일은 목록으로, 이번주 할일은 주간 캘린더로 확인합니다.</p>
+            </div>
+          </div>
+
+          <section class="todo-panel">
+            <h3>오늘 할일</h3>
+            <div id="today-todos" class="todo-list"></div>
+          </section>
+
+          <section class="week-panel">
+            <h3>이번주 캘린더</h3>
+            <div id="week-calendar" class="week-calendar"></div>
+          </section>
+        </section>
+
+        <section id="form-page" class="page" aria-labelledby="form-title">
+          <div class="section-head">
+            <div>
+              <h2 id="form-title">공사 일정 입력</h2>
+              <p id="form-help">점포 정보, 공사팀, 현장 일정과 로컬공사 기간을 등록합니다.</p>
+            </div>
+            <button id="delete-selected" class="ghost-button" type="button">선택 삭제</button>
+          </div>
+
+          <form id="schedule-form" class="schedule-form">
+            <input id="editing-id" name="editingId" type="hidden" />
+
+            <label class="span-2">
+              점포명
+              <input id="store-name" name="storeName" required placeholder="예: 강남대로점" />
+            </label>
+
+            <label class="span-2">
+              주소
+              <input id="address" name="address" required placeholder="예: 서울 강남구 테헤란로 123" />
+            </label>
+
+            <label>
+              공사팀
+              <select id="team" name="team" required></select>
+            </label>
+
+            <label>
+              현장담당자
+              <input id="site-manager" name="siteManager" placeholder="예: 김담당" />
+            </label>
+
+            <label>
+              현장담당자 전화번호
+              <input id="site-phone" name="sitePhone" type="tel" placeholder="예: 010-1234-5678" />
+            </label>
+
+            <fieldset class="schedule-card first-schedule">
+              <legend>현장실측</legend>
+              <input id="survey-date" name="surveyDate" type="date" />
+              <select id="survey-time" name="surveyTime" aria-label="현장실측 시간"></select>
+            </fieldset>
+
+            <fieldset class="schedule-card">
+              <legend>현장설명회</legend>
+              <input id="briefing-date" name="briefingDate" type="date" />
+              <select id="briefing-time" name="briefingTime" aria-label="현장설명회 시간"></select>
+            </fieldset>
+
+            <fieldset class="schedule-card">
+              <legend>착공미팅</legend>
+              <input id="meeting-date" name="meetingDate" type="date" />
+              <select id="meeting-time" name="meetingTime" aria-label="착공미팅 시간"></select>
+            </fieldset>
+
+            <fieldset class="schedule-card local-period">
+              <legend>로컬공사일정</legend>
+              <div class="date-range">
+                <label>
+                  시작일
+                  <input id="local-start-date" name="localStartDate" type="date" />
+                </label>
+                <label>
+                  종료일
+                  <input id="local-end-date" name="localEndDate" type="date" />
+                </label>
+              </div>
+              <select id="local-time" name="localTime" aria-label="로컬공사 기준 시간"></select>
+            </fieldset>
+
+            <label class="wide">
+              메모
+              <textarea id="memo" name="memo" rows="4" placeholder="특이사항, 준비물, 연락 내용 등"></textarea>
+            </label>
+
+            <div class="form-actions wide">
+              <button id="save-button" class="primary-button" type="submit">일정 저장</button>
+              <button id="cancel-edit-button" class="secondary-button hidden" type="button">수정 취소</button>
+              <button class="secondary-button" type="reset">초기화</button>
+            </div>
+          </form>
+
+          <section class="table-wrap" aria-labelledby="list-title">
+            <h2 id="list-title">등록된 일정</h2>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th><input id="select-all-schedules" type="checkbox" aria-label="전체 선택" /></th>
+                    <th>점포명</th>
+                    <th>주소</th>
+                    <th>공사팀</th>
+                    <th>담당자/전화</th>
+                    <th>현장실측</th>
+                    <th>현장설명회</th>
+                    <th>착공미팅</th>
+                    <th>로컬공사</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-list"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

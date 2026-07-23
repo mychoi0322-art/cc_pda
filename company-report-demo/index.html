@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>공사 일정 관리 데모</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div>
+        <p>Starbucks Construction</p>
+        <h1>공사 일정 관리 데모</h1>
+      </div>
+      <nav>
+        <button class="nav-button active" data-page="calendar-page" type="button">달력</button>
+        <button class="nav-button" data-page="input-page" type="button">데이터 입력</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="calendar-page" class="page active">
+        <div class="page-title">
+          <div>
+            <h2>월간 일정</h2>
+            <p>점포별 주요 공사 일정을 월간 달력에서 확인합니다.</p>
+          </div>
+          <div class="month-nav">
+            <button id="prev-month" type="button">‹</button>
+            <strong id="month-label"></strong>
+            <button id="next-month" type="button">›</button>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><i class="survey"></i>현장실측</span>
+          <span><i class="briefing"></i>현장설명회</span>
+          <span><i class="meeting"></i>착공미팅</span>
+          <span><i class="local"></i>로컬공사</span>
+        </div>
+
+        <div class="calendar">
+          <div class="weekday">일</div>
+          <div class="weekday">월</div>
+          <div class="weekday">화</div>
+          <div class="weekday">수</div>
+          <div class="weekday">목</div>
+          <div class="weekday">금</div>
+          <div class="weekday">토</div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+        </div>
+      </section>
+
+      <section id="input-page" class="page">
+        <div class="page-title">
+          <div>
+            <h2>공사 일정 입력</h2>
+            <p>보고용 데모에서는 핵심 입력, 수정, 선택 삭제 기능만 표시합니다.</p>
+          </div>
+          <button id="delete-selected" class="outline-button" type="button">선택 삭제</button>
+        </div>
+
+        <form id="schedule-form" class="form-card">
+          <input id="editing-id" type="hidden" />
+
+          <label class="span-2">
+            점포명
+            <input id="store-name" required placeholder="예: 강남대로점" />
+          </label>
+
+          <label class="span-2">
+            주소
+            <input id="address" required placeholder="예: 서울 강남구 테헤란로 123" />
+          </label>
+
+          <label>
+            공사팀
+            <select id="team">
+              <option>본사</option>
+              <option>충청</option>
+              <option>전라</option>
+              <option>경남</option>
+              <option>경북</option>
+              <option>강원</option>
+            </select>
+          </label>
+
+          <label>
+            현장담당자
+            <input id="manager" placeholder="예: 김담당" />
+          </label>
+
+          <label>
+            전화번호
+            <input id="phone" placeholder="예: 010-1234-5678" />
+          </label>
+
+          <fieldset>
+            <legend>현장실측</legend>
+            <input id="survey-date" type="date" />
+            <select id="survey-time"></select>
+          </fieldset>
+
+          <fieldset>
+            <legend>현장설명회</legend>
+            <input id="briefing-date" type="date" />
+            <select id="briefing-time"></select>
+          </fieldset>
+
+          <fieldset>
+            <legend>착공미팅</legend>
+            <input id="meeting-date" type="date" />
+            <select id="meeting-time"></select>
+          </fieldset>
+
+          <fieldset class="span-2">
+            <legend>로컬공사일정</legend>
+            <div class="range">
+              <input id="local-start" type="date" aria-label="로컬공사 시작일" />
+              <input id="local-end" type="date" aria-label="로컬공사 종료일" />
+            </div>
+          </fieldset>
+
+          <label class="wide">
+            메모
+            <textarea id="memo" rows="3" placeholder="특이사항, 준비물, 연락 내용 등"></textarea>
+          </label>
+
+          <div class="actions wide">
+            <button id="save-button" class="primary-button" type="submit">일정 저장</button>
+            <button id="cancel-edit" class="outline-button hidden" type="button">수정 취소</button>
+            <button class="outline-button" type="reset">초기화</button>
+          </div>
+        </form>
+
+        <section class="table-card">
+          <h2>등록된 일정</h2>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th><input id="select-all" type="checkbox" aria-label="전체 선택" /></th>
+                  <th>점포명</th>
+                  <th>주소</th>
+                  <th>공사팀</th>
+                  <th>현장실측</th>
+                  <th>현장설명회</th>
+                  <th>착공미팅</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody id="schedule-list"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
