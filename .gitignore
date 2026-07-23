@@ -3,3 +3,9 @@
 .gitrepo/
 .DS_Store
 Thumbs.db
+node_modules/
+dist/
+*.log
+.env
+.env.*
+!.env.example

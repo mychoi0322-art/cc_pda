@@ -1,14 +1,13 @@
 # cc_pda frontend
 
-React + Vite 프론트엔드가 들어갈 위치이다.
+React + Vite 프론트엔드이다.
 
-현재 단계에서는 프레임워크를 설치하지 않고 폴더 구조만 준비한다.
+현재 단계에서는 기본 실행이 가능한 앱만 구성한다. 기존 HTML/CSS/JavaScript 데모 기능 이전은 다음 단계에서 별도로 진행한다.
 
-예정 구조:
+## Commands
 
-```text
-frontend/
-  src/
-  public/
+```bash
+npm run dev
+npm run build
+npm run preview
 ```
-
