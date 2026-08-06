@@ -1,6 +1,7 @@
 .agents/
 .codex/
 .gitrepo/
+.tools/
 .DS_Store
 Thumbs.db
 node_modules/

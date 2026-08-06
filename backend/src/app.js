@@ -1,27 +1,32 @@
-import express from "express";
-import healthRouter from "./modules/health/health.routes.js";
+import express from 'express';
 
-const app = express();
+import healthRouter from './modules/health/health.routes.js';
 
-app.disable("x-powered-by");
-app.use(express.json());
+export function createApp() {
+  const app = express();
 
-app.use("/api/v1/health", healthRouter);
+  app.disable('x-powered-by');
+  app.use(express.json());
 
-app.use((req, res) => {
-  res.status(404).json({
-    status: "error",
-    message: "Route not found"
+  app.use('/api/v1/health', healthRouter);
+
+  app.use((req, res) => {
+    res.status(404).json({
+      status: 'error',
+      message: 'Not found',
+    });
   });
-});
 
-app.use((err, req, res, next) => {
-  const statusCode = err.statusCode || 500;
+  app.use((err, req, res, next) => {
+    if (res.headersSent) {
+      return next(err);
+    }
 
-  res.status(statusCode).json({
-    status: "error",
-    message: statusCode === 500 ? "Internal server error" : err.message
+    return res.status(500).json({
+      status: 'error',
+      message: 'Internal server error',
+    });
   });
-});
 
-export default app;
+  return app;
+}

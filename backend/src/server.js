@@ -1,17 +1,10 @@
-import app from "./app.js";
+import { createApp } from './app.js';
 
-const port = process.env.PORT || 4000;
+const port = Number.parseInt(process.env.PORT ?? '3000', 10);
+const host = process.env.HOST ?? '127.0.0.1';
 
-const server = app.listen(port, () => {
-  console.log(`cc_pda backend listening on http://127.0.0.1:${port}`);
+const app = createApp();
+
+app.listen(port, host, () => {
+  console.log(`cc_pda API server listening on http://${host}:${port}`);
 });
-
-const shutdown = (signal) => {
-  console.log(`${signal} received. Shutting down backend server.`);
-  server.close(() => {
-    process.exit(0);
-  });
-};
-
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
