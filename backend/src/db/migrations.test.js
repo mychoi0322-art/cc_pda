@@ -17,6 +17,9 @@ test('listMigrationFiles returns ordered SQL migrations', async () => {
     '001_create_branches_users.sql',
     '002_create_refresh_tokens.sql',
     '003_create_construction_types.sql',
+    '004_create_projects.sql',
+    '005_create_schedules.sql',
+    '006_create_schedule_assignments.sql',
   ]);
 });
 
@@ -55,5 +58,47 @@ test('003_create_construction_types migration contains construction type tables'
   assert.match(
     migration.statements[1],
     /FOREIGN KEY \(construction_type_id\) REFERENCES construction_types \(id\)/i,
+  );
+});
+
+test('004_create_projects migration contains projects table references', async () => {
+  const migration = await readMigration('004_create_projects.sql', migrationsDir);
+
+  assert.equal(migration.statements.length, 1);
+  assert.match(migration.statements[0], /CREATE TABLE IF NOT EXISTS projects/i);
+  assert.match(
+    migration.statements[0],
+    /FOREIGN KEY \(construction_type_id\) REFERENCES construction_types \(id\)/i,
+  );
+  assert.match(migration.statements[0], /FOREIGN KEY \(branch_id\) REFERENCES branches \(id\)/i);
+  assert.match(migration.statements[0], /FOREIGN KEY \(created_by\) REFERENCES users \(id\)/i);
+});
+
+test('005_create_schedules migration contains schedules table references', async () => {
+  const migration = await readMigration('005_create_schedules.sql', migrationsDir);
+
+  assert.equal(migration.statements.length, 1);
+  assert.match(migration.statements[0], /CREATE TABLE IF NOT EXISTS schedules/i);
+  assert.match(migration.statements[0], /FOREIGN KEY \(project_id\) REFERENCES projects \(id\)/i);
+  assert.match(
+    migration.statements[0],
+    /FOREIGN KEY \(schedule_item_type_id\) REFERENCES schedule_item_types \(id\)/i,
+  );
+  assert.match(migration.statements[0], /FOREIGN KEY \(branch_id\) REFERENCES branches \(id\)/i);
+});
+
+test('006_create_schedule_assignments migration contains assignment tables', async () => {
+  const migration = await readMigration('006_create_schedule_assignments.sql', migrationsDir);
+
+  assert.equal(migration.statements.length, 2);
+  assert.match(migration.statements[0], /CREATE TABLE IF NOT EXISTS schedule_assignees/i);
+  assert.match(migration.statements[1], /CREATE TABLE IF NOT EXISTS schedule_confirmations/i);
+  assert.match(
+    migration.statements[0],
+    /FOREIGN KEY \(schedule_id\) REFERENCES schedules \(id\)/i,
+  );
+  assert.match(
+    migration.statements[1],
+    /FOREIGN KEY \(schedule_id\) REFERENCES schedules \(id\)/i,
   );
 });

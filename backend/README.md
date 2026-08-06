@@ -96,6 +96,54 @@ PATCH /api/v1/schedule-item-types/:itemTypeId
 PATCH /api/v1/schedule-item-types/:itemTypeId/status
 ```
 
+## Projects API
+
+Head admins and developer admins can manage every project. Branch managers can
+manage only projects in their own branch. Delete requests mark projects as
+`cancelled`.
+
+```text
+GET    /api/v1/projects
+POST   /api/v1/projects
+GET    /api/v1/projects/:projectId
+PATCH  /api/v1/projects/:projectId
+PATCH  /api/v1/projects/:projectId/status
+DELETE /api/v1/projects/:projectId
+```
+
+## Schedules API
+
+Head admins and developer admins can manage every schedule. Branch managers can
+manage only schedules for projects in their own branch.
+
+```text
+GET    /api/v1/schedules
+POST   /api/v1/schedules
+GET    /api/v1/schedules/:scheduleId
+PATCH  /api/v1/schedules/:scheduleId
+PATCH  /api/v1/schedules/:scheduleId/status
+DELETE /api/v1/schedules/:scheduleId
+```
+
+Supported list filters:
+
+```text
+from=YYYY-MM-DD
+to=YYYY-MM-DD
+view=today|week|month
+branchId=<branch-id>
+projectId=<project-id>
+```
+
+Schedule assignment and confirmation routes:
+
+```text
+GET    /api/v1/schedules/:scheduleId/assignees
+POST   /api/v1/schedules/:scheduleId/assignees
+DELETE /api/v1/schedules/:scheduleId/assignees/:userId
+POST   /api/v1/schedules/:scheduleId/confirm
+```
+
 ## Environment
 
 Copy `.env.example` to `.env` for local development. Do not commit real
@@ -131,6 +179,9 @@ Current migrations:
 backend/migrations/001_create_branches_users.sql
 backend/migrations/002_create_refresh_tokens.sql
 backend/migrations/003_create_construction_types.sql
+backend/migrations/004_create_projects.sql
+backend/migrations/005_create_schedules.sql
+backend/migrations/006_create_schedule_assignments.sql
 ```
 
 ## Structure
