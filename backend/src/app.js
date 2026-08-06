@@ -1,13 +1,26 @@
 import express from 'express';
 
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createBranchesRouter } from './modules/branches/branches.routes.js';
+import { createConstructionTypesRouter } from './modules/constructionTypes/construction-types.routes.js';
 import healthRouter from './modules/health/health.routes.js';
+import { createUsersRouter } from './modules/users/users.routes.js';
 
-export function createApp() {
+export function createApp({
+  authRouter = createAuthRouter(),
+  branchesRouter = createBranchesRouter(),
+  constructionTypesRouter = createConstructionTypesRouter(),
+  usersRouter = createUsersRouter(),
+} = {}) {
   const app = express();
 
   app.disable('x-powered-by');
   app.use(express.json());
 
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/branches', branchesRouter);
+  app.use('/api/v1', constructionTypesRouter);
+  app.use('/api/v1/users', usersRouter);
   app.use('/api/v1/health', healthRouter);
 
   app.use((req, res) => {
@@ -22,9 +35,11 @@ export function createApp() {
       return next(err);
     }
 
-    return res.status(500).json({
+    const statusCode = err.statusCode ?? 500;
+
+    return res.status(statusCode).json({
       status: 'error',
-      message: 'Internal server error',
+      message: statusCode === 500 ? 'Internal server error' : err.message,
     });
   });
 
