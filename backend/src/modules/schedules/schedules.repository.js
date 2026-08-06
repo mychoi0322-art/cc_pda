@@ -52,6 +52,32 @@ export function createSchedulesRepository(pool = getPool()) {
       return rows.map(mapSchedule);
     },
 
+    async listSchedulesForAssignee(userId, filters = {}) {
+      const conditions = ['sa.user_id = ?'];
+      const params = [userId];
+
+      if (filters.from) {
+        conditions.push('s.start_at >= ?');
+        params.push(filters.from);
+      }
+
+      if (filters.to) {
+        conditions.push('s.start_at < ?');
+        params.push(filters.to);
+      }
+
+      const [rows] = await pool.query(
+        `SELECT s.*
+         FROM schedules s
+         INNER JOIN schedule_assignees sa ON sa.schedule_id = s.id
+         WHERE ${conditions.join(' AND ')}
+         ORDER BY s.start_at ASC, s.created_at ASC`,
+        params,
+      );
+
+      return rows.map(mapSchedule);
+    },
+
     async findScheduleById(scheduleId) {
       const [rows] = await pool.query('SELECT * FROM schedules WHERE id = ? LIMIT 1', [
         scheduleId,

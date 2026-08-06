@@ -111,6 +111,14 @@ function filterScopeForActor(actor, query) {
   };
 }
 
+function filterScopeForFieldStaff(query) {
+  return {
+    from: normalizeText(query?.from),
+    to: normalizeText(query?.to),
+    ...dateRangeForView(normalizeText(query?.view)),
+  };
+}
+
 export function createSchedulesService({ repository, projectsRepository }) {
   async function getProjectForActor(actor, projectId) {
     const project = await projectsRepository.findProjectById(projectId);
@@ -125,6 +133,18 @@ export function createSchedulesService({ repository, projectsRepository }) {
   return {
     async listSchedules(actor, query) {
       const schedules = await repository.listSchedules(filterScopeForActor(actor, query));
+      return schedules.map(publicSchedule);
+    },
+
+    async listMySchedules(actor, query) {
+      if (actor.role !== roles.fieldStaff) {
+        throw new HttpError(403, 'Forbidden');
+      }
+
+      const schedules = await repository.listSchedulesForAssignee(
+        actor.id,
+        filterScopeForFieldStaff(query),
+      );
       return schedules.map(publicSchedule);
     },
 

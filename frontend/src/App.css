@@ -84,7 +84,8 @@ h1 {
 }
 
 .login-form,
-.account-panel {
+.account-panel,
+.list-panel {
   display: grid;
   gap: 16px;
 }
@@ -191,6 +192,76 @@ button:disabled {
   letter-spacing: 0;
 }
 
+.list-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.list-header h2 {
+  margin: 10px 0 0;
+  font-size: 1.4rem;
+  letter-spacing: 0;
+}
+
+.table-shell {
+  overflow: hidden;
+  border: 1px solid #d8e0e8;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-height: 44px;
+  border-top: 1px solid #d8e0e8;
+}
+
+.table-row:first-child {
+  border-top: 0;
+}
+
+.table-row--head {
+  color: #39464f;
+  background: #f3f6f8;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.table-row span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-right: 1px solid #d8e0e8;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+
+.table-row span:last-child {
+  border-right: 0;
+}
+
+.empty-state {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  border-top: 1px solid #d8e0e8;
+  padding: 24px;
+  color: #58656f;
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-state--error {
+  color: #8a1f1f;
+  background: #fff6f6;
+}
+
 .route-label {
   width: fit-content;
   margin: 0;
@@ -250,5 +321,21 @@ button:disabled {
 
   .account-panel dl {
     grid-template-columns: 1fr;
+  }
+
+  .list-header {
+    display: grid;
+  }
+
+  .table-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .table-row span:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .table-row span:nth-child(n + 3) {
+    border-top: 1px solid #d8e0e8;
   }
 }

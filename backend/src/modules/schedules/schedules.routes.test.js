@@ -158,6 +158,15 @@ function createMemorySchedulesRepository() {
       });
     },
 
+    async listSchedulesForAssignee(userId, filters = {}) {
+      lastFilters = { ...filters, assigneeUserId: userId };
+      if (userId !== 'field-staff') {
+        return [];
+      }
+
+      return [schedules.get('schedule-1')];
+    },
+
     async findScheduleById(scheduleId) {
       return schedules.get(scheduleId) ?? null;
     },
@@ -419,6 +428,27 @@ test('field staff cannot manage schedules in this step', async () => {
   const { baseUrl } = await startServer();
   const response = await fetch(`${baseUrl}/api/v1/schedules`, {
     headers: authHeader('field-staff-token'),
+  });
+
+  assert.equal(response.status, 403);
+});
+
+test('assigned field staff can list their own schedules', async () => {
+  const { baseUrl, repository } = await startServer();
+  const response = await fetch(`${baseUrl}/api/v1/schedules/my?view=week`, {
+    headers: authHeader('field-staff-token'),
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(body.schedules.map((schedule) => schedule.id), ['schedule-1']);
+  assert.equal(repository.getLastFilters().assigneeUserId, 'field-staff');
+});
+
+test('admins cannot use field staff schedule list endpoint', async () => {
+  const { baseUrl } = await startServer();
+  const response = await fetch(`${baseUrl}/api/v1/schedules/my`, {
+    headers: authHeader('head-admin-token'),
   });
 
   assert.equal(response.status, 403);

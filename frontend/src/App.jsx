@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { getMe, login, logout } from "./authApi";
 import { clearAuthState, loadAuthState, saveAuthState } from "./authStorage";
-import { isRolePathAllowed, roleConfig } from "./roleRoutes";
+import { fetchListScreenData, toListRows } from "./listApi";
+import { getRoleMenuItem, isRolePathAllowed, roleConfig } from "./roleRoutes";
 import "./App.css";
 
 const initialForm = {
@@ -22,6 +23,114 @@ function navigate(path, replace = false) {
   window.history[method](null, "", path);
 }
 
+const listViewCopy = {
+  branches: {
+    title: "지사 목록",
+    columns: ["지사명", "지역", "담당자", "상태"],
+    emptyText: "지사 목록 데이터 연결 전입니다."
+  },
+  users: {
+    title: "사용자 목록",
+    columns: ["이름", "이메일", "역할", "상태"],
+    emptyText: "사용자 목록 데이터 연결 전입니다."
+  },
+  projects: {
+    title: "공사/점포 목록",
+    columns: ["점포명", "지사", "공사 종류", "진행 상태"],
+    emptyText: "공사/점포 목록 데이터 연결 전입니다."
+  },
+  schedules: {
+    title: "일정 목록",
+    columns: ["일정명", "점포", "기간", "상태"],
+    emptyText: "일정 목록 데이터 연결 전입니다."
+  },
+  my_schedules: {
+    title: "내 일정",
+    columns: ["일정명", "점포", "기간", "확인 상태"],
+    emptyText: "내 일정 데이터 연결 전입니다."
+  }
+};
+
+function DashboardHome({ currentRole, currentUser, roleLabel }) {
+  return (
+    <section className="account-panel" aria-label="내 계정 정보">
+      <p className="route-label">{currentRole?.path}</p>
+      <h2>{roleLabel || "역할 미지정"} 기본 화면</h2>
+      <p className="dashboard-copy">
+        로그인한 계정의 역할에 따라 이 화면으로 진입합니다. 왼쪽 메뉴에서 목록 화면 뼈대를 확인할 수 있습니다.
+      </p>
+      <dl>
+        <div>
+          <dt>이름</dt>
+          <dd>{currentUser.name}</dd>
+        </div>
+        <div>
+          <dt>이메일</dt>
+          <dd>{currentUser.email}</dd>
+        </div>
+        <div>
+          <dt>역할</dt>
+          <dd>{roleLabel}</dd>
+        </div>
+        <div>
+          <dt>상태</dt>
+          <dd>{currentUser.status}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
+function ListSkeleton({ menuItem, currentRole, rows, status, error }) {
+  const viewCopy = listViewCopy[menuItem.view];
+
+  return (
+    <section className="list-panel" aria-label={viewCopy.title}>
+      <div className="list-header">
+        <div>
+          <p className="route-label">{menuItem.path}</p>
+          <h2>{viewCopy.title}</h2>
+        </div>
+        <button type="button" disabled>
+          새로 만들기
+        </button>
+      </div>
+      <div className="table-shell" role="table" aria-label={`${currentRole.label} ${viewCopy.title}`}>
+        <div className="table-row table-row--head" role="row">
+          {viewCopy.columns.map((column) => (
+            <span role="columnheader" key={column}>
+              {column}
+            </span>
+          ))}
+        </div>
+        {status === "loading" ? (
+          <div className="empty-state" role="row">
+            <p>목록을 불러오는 중입니다.</p>
+          </div>
+        ) : error ? (
+          <div className="empty-state empty-state--error" role="row">
+            <p>{error}</p>
+          </div>
+        ) : rows.length ? (
+          rows.map((row, rowIndex) => (
+            <div className="table-row" role="row" key={`${menuItem.path}-${rowIndex}`}>
+              {row.map((cell, cellIndex) => (
+                <span role="cell" key={`${menuItem.path}-${rowIndex}-${cellIndex}`}>
+                  {cell}
+                </span>
+              ))}
+            </div>
+          ))
+        ) : (
+          <div className="empty-state" role="row">
+            <p>{viewCopy.emptyText}</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function App() {
   const [form, setForm] = useState(initialForm);
   const [authState, setAuthState] = useState(() => loadAuthState());
@@ -29,9 +138,11 @@ export default function App() {
   const [currentPath, setCurrentPath] = useState(() => getCurrentPath());
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
+  const [listState, setListState] = useState({ status: "idle", error: "", rows: [] });
 
   const isAuthenticated = Boolean(authState?.accessToken && currentUser);
   const currentRole = currentUser ? roleConfig[currentUser.role] : null;
+  const currentMenuItem = currentUser ? getRoleMenuItem(currentUser.role, currentPath) : null;
   const roleLabel = useMemo(() => currentRole?.label ?? currentUser?.role ?? "", [currentRole, currentUser]);
 
   useEffect(() => {
@@ -104,6 +215,44 @@ export default function App() {
       setCurrentPath(currentRole.path);
     }
   }, [currentPath, currentRole, currentUser?.role, isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !currentMenuItem || !authState?.accessToken) {
+      setListState({ status: "idle", error: "", rows: [] });
+      return;
+    }
+
+    let isActive = true;
+    setListState({ status: "loading", error: "", rows: [] });
+
+    fetchListScreenData(currentMenuItem.view, authState.accessToken)
+      .then((items) => {
+        if (!isActive) {
+          return;
+        }
+
+        setListState({
+          status: "idle",
+          error: "",
+          rows: toListRows(currentMenuItem.view, items)
+        });
+      })
+      .catch((error) => {
+        if (!isActive) {
+          return;
+        }
+
+        setListState({
+          status: "idle",
+          error: error.message,
+          rows: []
+        });
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [authState?.accessToken, currentMenuItem, isAuthenticated]);
 
   const updateField = (event) => {
     const { name, value } = event.target;
@@ -204,36 +353,27 @@ export default function App() {
                 홈
               </button>
               {currentRole?.menuItems.map((item) => (
-                <button className="menu-item" type="button" key={item} disabled>
-                  {item}
+                <button
+                  className={currentPath === item.path ? "menu-item menu-item--active" : "menu-item"}
+                  type="button"
+                  key={item.path}
+                  onClick={() => handleNavigate(item.path)}
+                >
+                  {item.label}
                 </button>
               ))}
             </nav>
-            <section className="account-panel" aria-label="내 계정 정보">
-              <p className="route-label">{currentRole?.path}</p>
-              <h2>{roleLabel || "역할 미지정"} 기본 화면</h2>
-              <p className="dashboard-copy">
-                로그인한 계정의 역할에 따라 이 화면으로 진입합니다. 메뉴는 자리만 잡아두었고 세부 기능 연결은 다음 단계에서 진행합니다.
-              </p>
-            <dl>
-              <div>
-                <dt>이름</dt>
-                <dd>{currentUser.name}</dd>
-              </div>
-              <div>
-                <dt>이메일</dt>
-                <dd>{currentUser.email}</dd>
-              </div>
-              <div>
-                <dt>역할</dt>
-                <dd>{roleLabel}</dd>
-              </div>
-              <div>
-                <dt>상태</dt>
-                <dd>{currentUser.status}</dd>
-              </div>
-            </dl>
-            </section>
+            {currentMenuItem ? (
+              <ListSkeleton
+                menuItem={currentMenuItem}
+                currentRole={currentRole}
+                rows={listState.rows}
+                status={listState.status}
+                error={listState.error}
+              />
+            ) : (
+              <DashboardHome currentRole={currentRole} currentUser={currentUser} roleLabel={roleLabel} />
+            )}
           </div>
         ) : (
           <form className="login-form" onSubmit={handleLogin}>

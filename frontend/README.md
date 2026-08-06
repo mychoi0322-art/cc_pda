@@ -2,7 +2,7 @@
 
 React + Vite 프론트엔드이다.
 
-현재 단계에서는 로그인 화면만 백엔드 인증 API와 연결한다.
+현재 단계에서는 로그인과 역할별 목록 조회 화면까지 구성한다.
 
 - `POST /api/v1/auth/login`으로 로그인한다.
 - access token과 refresh token은 브라우저 `localStorage`의 `cc_pda_auth` 키에 저장한다.
@@ -14,12 +14,24 @@ React + Vite 프론트엔드이다.
 
 ## Role Routes
 
-로그인 후 사용자 역할에 따라 아래 기본 화면으로 이동한다. 현재는 메뉴와 기본 화면만 있으며 세부 기능은 아직 연결하지 않았다.
+로그인 후 사용자 역할에 따라 아래 기본 화면으로 이동한다. 각 역할 메뉴는 백엔드 목록 API와 연결되어 있으며, 로딩, 오류, 빈 목록 상태를 표시한다.
 
 - 본사 관리자: `/head-admin`
+  - `/head-admin/branches`
+  - `/head-admin/users`
+  - `/head-admin/projects`
+  - `/head-admin/schedules`
 - 지사장: `/branch-manager`
+  - `/branch-manager/users`
+  - `/branch-manager/projects`
+  - `/branch-manager/schedules`
 - 현장직원: `/field-staff`
+  - `/field-staff/schedules`
 - 개발자 관리자: `/developer-admin`
+  - `/developer-admin/branches`
+  - `/developer-admin/users`
+  - `/developer-admin/projects`
+  - `/developer-admin/schedules`
 
 ## Commands
 

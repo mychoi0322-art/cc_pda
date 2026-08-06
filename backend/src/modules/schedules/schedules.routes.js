@@ -43,6 +43,15 @@ export function createSchedulesRouter({
     }),
   );
 
+  router.get(
+    '/my',
+    authenticate,
+    asyncHandler(async (req, res) => {
+      const schedules = await schedulesService.listMySchedules(req.user, req.query);
+      res.json({ schedules });
+    }),
+  );
+
   router.post(
     '/:scheduleId/assignees',
     authorizeScheduleManager,

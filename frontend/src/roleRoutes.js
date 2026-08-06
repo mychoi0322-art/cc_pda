@@ -3,30 +3,48 @@ export const roleConfig = {
     label: "본사 관리자",
     path: "/head-admin",
     title: "본사 관리자 홈",
-    menuItems: ["지사 관리", "지사장 계정", "공사/점포", "전체 일정"]
+    menuItems: [
+      { label: "지사", path: "/head-admin/branches", view: "branches" },
+      { label: "사용자", path: "/head-admin/users", view: "users" },
+      { label: "공사/점포", path: "/head-admin/projects", view: "projects" },
+      { label: "일정", path: "/head-admin/schedules", view: "schedules" }
+    ]
   },
   branch_manager: {
     label: "지사장",
     path: "/branch-manager",
     title: "지사장 홈",
-    menuItems: ["직원 계정", "공사/점포", "지사 일정", "직원 배정"]
+    menuItems: [
+      { label: "자기 지사 사용자", path: "/branch-manager/users", view: "users" },
+      { label: "공사/점포", path: "/branch-manager/projects", view: "projects" },
+      { label: "일정", path: "/branch-manager/schedules", view: "schedules" }
+    ]
   },
   field_staff: {
     label: "현장직원",
     path: "/field-staff",
     title: "현장직원 홈",
-    menuItems: ["내 일정", "일정 확인", "현장 메모"]
+    menuItems: [{ label: "내 일정", path: "/field-staff/schedules", view: "my_schedules" }]
   },
   developer_admin: {
     label: "개발자 관리자",
     path: "/developer-admin",
     title: "개발자 관리자 홈",
-    menuItems: ["공사 종류", "일정 항목", "지사 관리", "시스템 점검"]
+    menuItems: [
+      { label: "지사", path: "/developer-admin/branches", view: "branches" },
+      { label: "사용자", path: "/developer-admin/users", view: "users" },
+      { label: "공사/점포", path: "/developer-admin/projects", view: "projects" },
+      { label: "일정", path: "/developer-admin/schedules", view: "schedules" }
+    ]
   }
 };
 
-export function isRolePathAllowed(role, path) {
-  const rolePath = roleConfig[role]?.path;
+export function getRoleMenuItem(role, path) {
+  return roleConfig[role]?.menuItems.find((item) => item.path === path) ?? null;
+}
 
-  return path === "/" || path === rolePath;
+export function isRolePathAllowed(role, path) {
+  const config = roleConfig[role];
+
+  return Boolean(config && (path === "/" || path === config.path || config.menuItems.some((item) => item.path === path)));
 }
