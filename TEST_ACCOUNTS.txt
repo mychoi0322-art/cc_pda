@@ -1,0 +1,40 @@
+cc_pda test accounts
+====================
+
+All accounts use the same password.
+
+Password:
+Passw0rd!
+
+Accounts:
+
+1. Head admin
+   Email: head@ccpda.test
+   Password: Passw0rd!
+
+2. Seoul branch manager
+   Email: seoul.manager@ccpda.test
+   Password: Passw0rd!
+
+3. Busan branch manager
+   Email: busan.manager@ccpda.test
+   Password: Passw0rd!
+
+4. Seoul field staff
+   Email: seoul.staff@ccpda.test
+   Password: Passw0rd!
+
+5. Busan field staff
+   Email: busan.staff@ccpda.test
+   Password: Passw0rd!
+
+6. Developer admin
+   Email: dev@ccpda.test
+   Password: Passw0rd!
+
+Recommended login check order:
+
+1. dev@ccpda.test
+2. head@ccpda.test
+3. seoul.manager@ccpda.test
+4. seoul.staff@ccpda.test

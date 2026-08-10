@@ -1,3 +1,38 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const configDir = dirname(fileURLToPath(import.meta.url));
+const backendDir = resolve(configDir, '..', '..');
+
+function parseEnvFile(content) {
+  return Object.fromEntries(
+    content
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith('#') && line.includes('='))
+      .map((line) => {
+        const separatorIndex = line.indexOf('=');
+        const key = line.slice(0, separatorIndex).trim();
+        const value = line.slice(separatorIndex + 1).trim().replace(/^['"]|['"]$/g, '');
+        return [key, value];
+      }),
+  );
+}
+
+function loadLocalEnv(source = process.env) {
+  const envFilePath = resolve(backendDir, '.env');
+
+  if (!existsSync(envFilePath)) {
+    return source;
+  }
+
+  return {
+    ...parseEnvFile(readFileSync(envFilePath, 'utf8')),
+    ...source,
+  };
+}
+
 const parseInteger = (value, fallback) => {
   const parsed = Number.parseInt(value ?? '', 10);
   return Number.isNaN(parsed) ? fallback : parsed;
@@ -12,23 +47,25 @@ const parseBoolean = (value, fallback = false) => {
 };
 
 export function createEnv(source = process.env) {
+  const values = source === process.env ? loadLocalEnv(source) : source;
+
   return {
-    nodeEnv: source.NODE_ENV ?? 'development',
-    host: source.HOST ?? '127.0.0.1',
-    port: parseInteger(source.PORT, 3000),
+    nodeEnv: values.NODE_ENV ?? 'development',
+    host: values.HOST ?? '127.0.0.1',
+    port: parseInteger(values.PORT, 3000),
     db: {
-      host: source.DB_HOST ?? '127.0.0.1',
-      port: parseInteger(source.DB_PORT, 3306),
-      name: source.DB_NAME ?? 'cc_pda',
-      user: source.DB_USER ?? 'cc_pda_app',
-      password: source.DB_PASSWORD ?? '',
-      connectionLimit: parseInteger(source.DB_CONNECTION_LIMIT, 10),
-      ssl: parseBoolean(source.DB_SSL, false),
+      host: values.DB_HOST ?? '127.0.0.1',
+      port: parseInteger(values.DB_PORT, 3306),
+      name: values.DB_NAME ?? 'cc_pda',
+      user: values.DB_USER ?? 'cc_pda_app',
+      password: values.DB_PASSWORD ?? '',
+      connectionLimit: parseInteger(values.DB_CONNECTION_LIMIT, 10),
+      ssl: parseBoolean(values.DB_SSL, false),
     },
     auth: {
-      jwtAccessSecret: source.JWT_ACCESS_SECRET ?? 'development_only_change_me',
-      jwtAccessExpiresInSeconds: parseInteger(source.JWT_ACCESS_EXPIRES_IN_SECONDS, 900),
-      refreshTokenExpiresInDays: parseInteger(source.REFRESH_TOKEN_EXPIRES_IN_DAYS, 14),
+      jwtAccessSecret: values.JWT_ACCESS_SECRET ?? 'development_only_change_me',
+      jwtAccessExpiresInSeconds: parseInteger(values.JWT_ACCESS_EXPIRES_IN_SECONDS, 900),
+      refreshTokenExpiresInDays: parseInteger(values.REFRESH_TOKEN_EXPIRES_IN_DAYS, 14),
     },
   };
 }

@@ -9,6 +9,8 @@ Node.js + Express API 서버이다.
 ```bash
 npm run dev
 npm run start
+npm run migrate
+npm run seed
 npm run test
 ```
 
@@ -17,6 +19,8 @@ root에서는 다음 명령으로 실행할 수 있다.
 ```bash
 npm run dev:backend
 npm run start
+npm run migrate
+npm run seed
 npm run test:backend
 ```
 
@@ -29,7 +33,7 @@ GET /api/v1/health
 기본 실행 주소:
 
 ```text
-http://127.0.0.1:3000/api/v1/health
+http://127.0.0.1:4000/api/v1/health
 ```
 
 ## Auth API
@@ -182,6 +186,29 @@ backend/migrations/003_create_construction_types.sql
 backend/migrations/004_create_projects.sql
 backend/migrations/005_create_schedules.sql
 backend/migrations/006_create_schedule_assignments.sql
+```
+
+## Seed Data
+
+Run after migrations to create local test data.
+
+```bash
+npm run seed
+```
+
+All test accounts use this password:
+
+```text
+Passw0rd!
+```
+
+```text
+head_admin: head@ccpda.test
+branch_manager: seoul.manager@ccpda.test
+branch_manager: busan.manager@ccpda.test
+field_staff: seoul.staff@ccpda.test
+field_staff: busan.staff@ccpda.test
+developer_admin: dev@ccpda.test
 ```
 
 ## Structure
